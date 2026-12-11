@@ -874,6 +874,8 @@ class TestBash < TestBase
   end
 
   def test_ctrl_r_delete
+    history_tmpdir = Dir.mktmpdir('fzf history ')
+    tmux.paste "export TMPDIR=#{Shellwords.escape(history_tmpdir)}"
     tmux.prepare
     tmux.send_keys 'echo to-keep', :Enter
     tmux.prepare
@@ -920,6 +922,8 @@ class TestBash < TestBase
     tmux.send_keys :Enter
     tmux.until { |lines| assert_equal 'echo to-keep', lines[-1] }
     tmux.send_keys 'C-c'
+  ensure
+    FileUtils.remove_entry(history_tmpdir) if history_tmpdir
   end
 
   def test_dynamic_completion_loader
